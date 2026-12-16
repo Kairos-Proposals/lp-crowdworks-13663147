@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kairos ご提案｜さんまりー様 予約・日報システム引き継ぎ改修</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&family=Noto+Sans+JP:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #FBF7F0;
+    --ink: #33302a;
+    --teal: #2D4F4F;
+    --teal-soft: #5B8A8A;
+    --coral: #E8846B;
+    --coral-soft: #f1a894;
+    --sand: #F0DCC8;
+    --line: rgba(45,79,79,0.18);
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:'Noto Sans JP', sans-serif;
+    font-weight:400;
+    line-height:1.85;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3,.brand{
+    font-family:'Zen Maru Gothic', sans-serif;
+  }
+  a{color:inherit;}
+  img{max-width:100%;}
+  .wrap{
+    max-width:1040px;
+    margin:0 auto;
+    padding:0 24px;
+  }
+  /* ===== HEADER / BRAND BAR ===== */
+  .topbar{
+    padding:18px 0;
+    border-bottom:1px solid var(--line);
+  }
+  .topbar .wrap{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+  }
+  .brand{
+    font-weight:700;
+    font-size:1.1rem;
+    color:var(--teal);
+    letter-spacing:0.05em;
+  }
+  .brand small{
+    display:block;
+    font-family:'Noto Sans JP',sans-serif;
+    font-weight:400;
+    font-size:0.62rem;
+    color:var(--teal-soft);
+    letter-spacing:0.15em;
+  }
+  .topbar .tag{
+    font-size:0.72rem;
+    color:var(--teal-soft);
+    border:1px solid var(--line);
+    padding:6px 14px;
+    border-radius:999px;
+    background:#fff;
+  }
+
+  /* ===== HERO ===== */
+  .hero{
+    position:relative;
+    padding:84px 0 100px;
+    overflow:hidden;
+    background:
+      linear-gradient(180deg, #FBF7F0 0%, #FBF7F0 60%, #F5ECDD 100%);
+  }
+  .hero-grid{
+    position:absolute;
+    inset:0;
+    background-image:
+      repeating-linear-gradient(90deg, var(--line) 0 1px, transparent 1px 72px),
+      repeating-linear-gradient(0deg, var(--line) 0 1px, transparent 1px 72px);
+    opacity:0.5;
+    mask-image: radial-gradient(circle at 70% 20%, black 0%, transparent 70%);
+  }
+  .hero .wrap{position:relative; z-index:2;}
+  .eyebrow{
+    display:inline-flex;
+    align-items:center;
+    gap:10px;
+    font-size:0.78rem;
+    letter-spacing:0.12em;
+    color:var(--coral);
+    font-weight:700;
+    margin-bottom:26px;
+  }
+  .eyebrow::before{
+    content:"";
+    width:28px; height:1px;
+    background:var(--coral);
+    display:inline-block;
+  }
+  .hero h1{
+    font-size:clamp(2.1rem, 5vw, 3.4rem);
+    color:var(--teal);
+    font-weight:900;
+    line-height:1.5;
+    letter-spacing:0.02em;
+  }
+  .hero h1 span{
+    color:var(--coral);
+    position:relative;
+  }
+  .hero-sub{
+    margin-top:28px;
+    max-width:580px;
+    color:#4a463e;
+    font-size:0.98rem;
+  }
+  .hero-meta{
+    margin-top:46px;
+    display:flex;
+    flex-wrap:wrap;
+    gap:14px;
+  }
+  .hero-meta div{
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:14px 20px;
+    font-size:0.82rem;
+    color:var(--teal);
+  }
+  .hero-meta b{
+    display:block;
+    font-size:0.68rem;
+    color:var(--teal-soft);
+    font-weight:500;
+    margin-bottom:4px;
+    letter-spacing:0.05em;
+  }
+
+  /* timeline visual */
+  .timeline-visual{
+    margin-top:64px;
+    display:flex;
+    align-items:center;
+    gap:0;
+    border-radius:18px;
+    overflow:hidden;
+    border:1px solid var(--line);
+    background:#fff;
+  }
+  .tv-step{
+    flex:1;
+    padding:22px 16px;
+    position:relative;
+    text-align:center;
+    border-right:1px dashed var(--line);
+  }
+  .tv-step:last-child{border-right:none;}
+  .tv-step .q{
+    font-size:0.64rem;
+    letter-spacing:0.1em;
+    color:var(--coral);
+    font-weight:700;
+    margin-bottom:8px;
+  }
+  .tv-step .t{
+    font-size:0.82rem;
+    color:var(--teal);
+    font-weight:500;
+  }
+  .tv-step.active{
+    background:linear-gradient(180deg, #fff, var(--sand));
+  }
+
+  /* ===== SECTION COMMON ===== */
+  section{padding:90px 0;}
+  .sec-head{
+    margin-bottom:52px;
+  }
+  .sec-num{
+    font-size:0.74rem;
+    letter-spacing:0.2em;
+    color:var(--teal-soft);
+    font-weight:700;
+    margin-bottom:14px;
+  }
+  .sec-title{
+    font-size:clamp(1.5rem,3.4vw,2.1rem);
+    color:var(--teal);
+    font-weight:700;
+  }
+  .sec-lead{
+    margin-top:16px;
+    color:#524d44;
+    max-width:620px;
+    font-size:0.92rem;
+  }
+
+  /* ===== SECTION: UNDERSTANDING ===== */
+  .understand{
+    background:var(--teal);
+    color:#F6EFE2;
+    border-radius:28px;
+    position:relative;
+    overflow:hidden;
+  }
+  .understand::before{
+    content:"";
+    position:absolute;
+    top:-120px; right:-120px;
+    width:340px; height:340px;
+    border-radius:50%;
+    background:radial-gradient(circle, rgba(232,132,107,0.35), transparent 70%);
+  }
+  .understand .sec-title, .understand .sec-num{color:#F6EFE2;}
+  .understand .sec-lead{color:#cfe0de;}
+  .flow{
+    margin-top:44px;
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:14px;
+  }
+  .flow div{
+    background:rgba(255,255,255,0.06);
+    border:1px solid rgba(255,255,255,0.14);
+    border-radius:14px;
+    padding:18px 16px;
+    font-size:0.78rem;
+    line-height:1.7;
+  }
+  .flow div b{
+    display:block;
+    color:var(--coral-soft);
+    font-size:0.68rem;
+    letter-spacing:0.08em;
+    margin-bottom:8px;
+  }
+  .understand-note{
+    margin-top:40px;
+    padding:22px 26px;
+    background:rgba(255,255,255,0.08);
+    border-left:3px solid var(--coral);
+    border-radius:4px;
+    font-size:0.86rem;
+    color:#F6EFE2;
+  }
+
+  /* ===== SECTION: VALUE CARDS ===== */
+  .cards{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:22px;
+  }
+  .card{
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:20px;
+    padding:30px 26px;
+    position:relative;
+  }
+  .card .num{
+    font-family:'Zen Maru Gothic',sans-serif;
+    font-size:2rem;
+    font-weight:900;
+    color:var(--sand);
+    position:absolute;
+    top:18px; right:22px;
+    z-index:0;
+  }
+  .card h3{
+    position:relative;
+    z-index:1;
+    color:var(--teal);
+    font-size:1.02rem;
+    margin-bottom:12px;
+    font-weight:700;
+  }
+  .card p{
+    position:relative;
+    z-index:1;
+    font-size:0.84rem;
+    color:#55504a;
+  }
+  .card .dot{
+    width:10px;height:10px;border-radius:50%;
+    background:var(--coral);
+    margin-bottom:16px;
+  }
+  .card.wide{grid-column:span 2;}
+
+  /* ===== SECTION: SCHEDULE ===== */
+  .steps{
+    counter-reset:step;
+    display:flex;
+    flex-direction:column;
+    gap:0;
+  }
+  .step{
+    display:grid;
+    grid-template-columns:90px 1fr;
+    gap:28px;
+    padding:30px 0;
+    border-top:1px solid var(--line);
+  }
+  .step:last-child{border-bottom:1px solid var(--line);}
+  .step .sidx{
+    font-family:'Zen Maru Gothic',sans-serif;
+    font-size:2.4rem;
+    font-weight:900;
+    color:var(--teal-soft);
+    opacity:0.35;
+    line-height:1;
+  }
+  .step h3{
+    color:var(--teal);
+    font-size:1.05rem;
+    margin-bottom:8px;
+  }
+  .step p{font-size:0.86rem; color:#55504a; max-width:600px;}
+  .step .tagrow{
+    margin-top:10px;
+    display:flex;
+    gap:8px;
+    flex-wrap:wrap;
+  }
+  .step .tagrow span{
+    font-size:0.68rem;
+    background:var(--sand);
+    color:var(--teal);
+    padding:4px 11px;
+    border-radius:999px;
+  }
+
+  /* ===== SECTION: CLOSING ===== */
+  .closing{
+    background:linear-gradient(135deg, var(--teal) 0%, #203c3c 100%);
+    border-radius:28px;
+    text-align:center;
+    padding:80px 40px;
+    color:#F6EFE2;
+    position:relative;
+    overflow:hidden;
+  }
+  .closing::after{
+    content:"";
+    position:absolute;
+    bottom:-160px; left:50%;
+    transform:translateX(-50%);
+    width:520px; height:320px;
+    background:radial-gradient(ellipse, rgba(232,132,107,0.3), transparent 70%);
+  }
+  .closing .wrap-inner{position:relative; z-index:2;}
+  .closing h2{
+    font-size:clamp(1.5rem,3.6vw,2.3rem);
+    margin-bottom:20px;
+  }
+  .closing p{
+    color:#cfe0de;
+    max-width:520px;
+    margin:0 auto 36px;
+    font-size:0.92rem;
+  }
+  .cta-btn{
+    display:inline-block;
+    background:var(--coral);
+    color:#fff;
+    padding:17px 46px;
+    border-radius:999px;
+    font-weight:700;
+    letter-spacing:0.05em;
+    font-size:0.95rem;
+    text-decoration:none;
+    box-shadow:0 10px 30px rgba(232,132,107,0.35);
+  }
+  .closing small{
+    display:block;
+    margin-top:22px;
+    font-size:0.72rem;
+    color:#9db8b5;
+  }
+
+  footer{
+    padding:34px 0;
+    text-align:center;
+    font-size:0.72rem;
+    color:var(--teal-soft);
+  }
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width:860px){
+    .cards{grid-template-columns:repeat(2,1fr);}
+    .card.wide{grid-column:span 2;}
+    .flow{grid-template-columns:repeat(2,1fr);}
+    .timeline-visual{flex-wrap:wrap;}
+    .tv-step{flex:1 1 50%; border-right:none; border-bottom:1px dashed var(--line);}
+  }
+  @media (max-width:600px){
+    section{padding:64px 0;}
+    .cards{grid-template-columns:1fr;}
+    .card.wide{grid-column:span 1;}
+    .flow{grid-template-columns:1fr 1fr;}
+    .step{grid-template-columns:50px 1fr; gap:16px;}
+    .step .sidx{font-size:1.6rem;}
+    .closing{padding:60px 22px;}
+    .hero{padding:60px 0 70px;}
+  }
+</style>
+</head>
+<body>
+
+  <div class="topbar">
+    <div class="wrap">
+      <div class="brand">Kairos
+        <small>WEB & SYSTEM DEVELOPMENT</small>
+      </div>
+      <div class="tag">Proposal for さんまりー 様</div>
+    </div>
+  </div>
+
+  <!-- ===== HERO ===== -->
+  <section class="hero">
+    <div class="hero-grid"></div>
+    <div class="wrap">
+      <div class="eyebrow">KAIROS PROPOSAL — GASシステム引き継ぎ・改修</div>
+      <h1>15分きざみの余白に、<br>これまで通りの<span>安心</span>を積み重ねる。</h1>
+      <p class="hero-sub">
+        さんまりー様が運用してこられた予約・日報の仕組みは、すでに「現場で回っている」
+        信頼できる設計です。私たちKairosがご提案したいのは、作り直すことではなく、
+        その土台を壊さずに、保護者の方の指先にもっと寄り添う形へ整えることです。
+      </p>
+
+      <div class="hero-meta">
+        <div><b>想定予算</b>¥30,000〜¥50,000（内訳分けてご提案）</div>
+        <div><b>技術領域</b>Google Apps Script / Forms / Calendar / Sheets</div>
+        <div><b>進め方</b>現状確認・設計 → 実装 → テスト・本番反映</div>
+      </div>
+
+      <div class="timeline-visual">
+        <div class="tv-step"><div class="q">00:00</div><div class="t">空き状況を表示</div></div>
+        <div class="tv-step active"><div class="q">00:15</div><div class="t">フォームへ事前入力</div></div>
+        <div class="tv-step"><div class="q">00:30</div><div class="t">仮予定・招待・通知</div></div>
+        <div class="tv-step"><div class="q">00:45</div><div class="t">日報・承認・保護者連絡</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== UNDERSTANDING ===== -->
+  <section>
+    <div class="wrap">
+      <div class="understand">
+        <div style="padding:60px 44px;">
+          <div class="sec-num">01 — UNDERSTANDING</div>
+          <h2 class="sec-title">この仕組みは、すでに「人を支える」ために<br>設計されている仕組みだと理解しています。</h2>
+          <p class="sec-lead">
+            シッターのカレンダーから空きを読み取り、予約依頼が仮予定になり、通知が飛び、
+            日報が承認されて写真付きで保護者へ届く——この一連の流れは、単なる業務効率化
+            ではなく「保護者とシッター、運営の間の信頼」をGASで形にしたものだと受け取っています。
+            だからこそ私たちは、ゼロから作り直すのではなく、<strong style="color:#fff;">今動いている仕組みを壊さずに磨く</strong>
+            ことを前提に設計します。
+          </p>
+
+          <div class="flow">
+            <div><b>READ</b>シッターのGカレンダーから空き時間を取得し、空き状況ページへ反映</div>
+            <div><b>REQUEST</b>選んだ枠を事前入力したフォームへ連携し、予約依頼を受付</div>
+            <div><b>CONFIRM</b>予約台帳に仮予定を自動作成、シッター招待・運営通知・重複チェック</div>
+            <div><b>REPORT</b>日報フォーム→管理シート→承認／差し戻し→保護者へ写真付きメール</div>
+          </div>
+
+          <div class="understand-note">
+            今回の核心は「15分きざみの空き判定」と「保護者情報をサーバーに残さず、スマホの
+            ブラウザ内にだけ自動入力情報を保存する」という、精度とプライバシー配慮を両立
+            させる改修だと理解しています。既存の通知・招待・日報フローは一切崩しません。
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== VALUE ===== -->
+  <section>
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="sec-num">02 — WHAT WE BRING</div>
+        <h2 class="sec-title">Kairosがご提供できること</h2>
+        <p class="sec-lead">
+          新規開発ではなく「引き継ぎ・改修」だからこそ必要な力があります。
+          既存コードを正確に読み解く力と、最小限の変更で最大の使いやすさを出す設計力です。
+        </p>
+      </div>
+
+      <div class="cards">
+        <div class="card">
+          <span class="num">01</span>
+          <div class="dot"></div>
+          <h3>既存GAS資産の解読・引き継ぎ</h3>
+          <p>Webアプリ／フォームトリガー／カレンダー連携のコードを読み解き、仕様書化した上で、
+            壊れやすい箇所を把握してから着手します。所有者・権限も棚卸しし、運営側で
+            管理できる状態へ整えます。</p>
+        </div>
+        <div class="card">
+          <span class="num">02</span>
+          <div class="dot"></div>
+          <h3>15分きざみの精緻な空き判定</h3>
+          <p>カレンダーの空き判定ロジックを15分単位に拡張し、開始・終了・シッター指名の情報を
+            そのまま改修後フォームへ正しく引き継ぐよう実装します。</p>
+        </div>
+        <div class="card">
+          <span class="num">03</span>
+          <div class="dot"></div>
+          <h3>ブラウザ内保存による自動入力</h3>
+          <p>保護者情報・お子さまの情報はサーバーに送らず、localStorageで端末内にのみ
+            保存。次回以降は自動入力され、個人情報を運営側で抱え込まない設計にします。</p>
+        </div>
+        <div class="card">
+          <span class="num">04</span>
+          <div class="dot"></div>
+          <h3>既存フローを壊さない改修</h3>
+          <p>予約台帳・通知メール・シッター招待・重複チェック・日報承認／差し戻しの仕組みは
+            そのまま維持し、不要な仮の選択肢だけを整理します。</p>
+        </div>
+        <div class="card wide">
+          <span class="num">05</span>
+          <div class="dot"></div>
+          <h3>運用ドキュメントと権限移管</h3>
+          <p>テスト用データでの検証後に本番反映し、概要資料の不足箇所を補完。コード・フォーム・
+            シート・カレンダーの所有者と権限を確認し、今後の修正方法まで分かる形で納品します。
+            納品後の保守費用は別途、必要な範囲だけをご提案します。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== SCHEDULE ===== -->
+  <section>
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="sec-num">03 — HOW WE PROCEED</div>
+        <h2 class="sec-title">進め方とスケジュールの目安</h2>
+        <p class="sec-lead">
+          短期間での決定を希望されているとのこと。まずは軽い現状確認から始め、
+          必須範囲と追加範囲を分けて、費用・納期を明確にしてからご契約へ進みます。
+        </p>
+      </div>
+
+      <div class="steps">
+        <div class="step">
+          <div class="sidx">01</div>
+          <div>
+            <h3>秘密保持・資料確認</h3>
+            <p>概要資料、既存フォーム、日報管理ファイル、試作デモを確認。個人情報を含む部分は
+              テスト用データでの共有をお願いします。</p>
+            <div class="tagrow"><span>NDA対応可</span><span>目安：1〜2日</span></div>
+          </div>
+        </div>
+        <div class="step">
+          <div class="sidx">02</div>
+          <div>
+            <h3>実装方針・見積もりのご提案</h3>
+            <p>15分刻み判定、ブラウザ内保存、フォーム連携の実装方法を具体化し、必須部分と
+              追加部分を分けた費用内訳・納期をご提示します。</p>
+            <div class="tagrow"><span>¥30,000〜¥50,000想定</span><span>目安：2〜3日</span></div>
+          </div>
+        </div>
+        <div class="step">
+          <div class="sidx">03</div>
+          <div>
+            <h3>フォーム・ロジックの改修実装</h3>
+            <p>既存コードをベースに、空き状況ページとフォームの接続、15分刻み判定、
+              ブラウザ内自動入力を実装します。</p>
+            <div class="tagrow"><span>既存ロジック尊重</span><span>目安：3〜5日</span></div>
+          </div>
+        </div>
+        <div class="step">
+          <div class="sidx">04</div>
+          <div>
+            <h3>テスト・本番反映</h3>
+            <p>テストデータで予約〜仮予定〜通知〜日報〜承認の一連の流れを確認した上で、
+              本番環境へ反映します。</p>
+            <div class="tagrow"><span>テストデータのみ使用</span><span>目安：1〜2日</span></div>
+          </div>
+        </div>
+        <div class="step">
+          <div class="sidx">05</div>
+          <div>
+            <h3>納品・運用引き継ぎ</h3>
+            <p>権限・所有者の整理、運用方法と今後の修正方法が分かる簡単なドキュメントを
+              お渡しします。保守費用は別途ご相談の上で提示します。</p>
+            <div class="tagrow"><span>ドキュメント納品</span><span>保守は別見積</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== CLOSING ===== -->
+  <section>
+    <div class="wrap">
+      <div class="closing">
+        <div class="wrap-inner">
+          <h2>長く安心して使える仕組みを、<br>一緒に育てていきませんか。</h2>
+          <p>
+            既存の仕組みへの敬意を持ちながら、保護者の方の指先と、運営・シッターの皆様の
+            日々の負担、その両方に向き合いたいと考えています。まずは資料と試作の
+            確認から、お話させてください。
+          </p>
+          <a href="#" class="cta-btn">Kairosに相談してみる</a>
+          <small>応募時のご質問（実績・引き継ぎの進め方・実装方法・費用内訳・保守・個人情報の取り扱い）には、個別にご回答いたします。</small>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    Kairos — Web制作・システム開発チーム ｜ 本ページは さんまりー 様向け提案資料です
+  </footer>
+
+</body>
+</html>
